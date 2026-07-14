@@ -8,6 +8,10 @@ services:
     envVars:
       - key: GEMINI_API_KEY
         sync: false  # The user must input this secret value in the Render dashboard
+      - key: GROQ_API_KEY
+        sync: false  # The user must input this secret value in the Render dashboard
+      - key: OPENROUTER_API_KEY
+        sync: false  # The user must input this secret value in the Render dashboard
       - key: HOST
         value: 0.0.0.0
       - key: LOG_LEVEL
