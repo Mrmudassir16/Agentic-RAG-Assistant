@@ -2,7 +2,7 @@ import os
 import logging
 from dotenv import load_dotenv
 from langchain_google_genai import GoogleGenerativeAIEmbeddings
-from langchain_community.embeddings import HuggingFaceEmbeddings, OllamaEmbeddings
+from langchain_community.embeddings import OllamaEmbeddings
 
 load_dotenv()
 logger = logging.getLogger(__name__)
@@ -43,7 +43,14 @@ def get_embeddings(provider: str = "google"):
 
     # Default to HuggingFace
     logger.info("Initializing HuggingFaceEmbeddings with all-MiniLM-L6-v2 (CPU)")
-    return HuggingFaceEmbeddings(
-        model_name="sentence-transformers/all-MiniLM-L6-v2",
-        model_kwargs={"device": "cpu"}
-    )
+    try:
+        from langchain_community.embeddings import HuggingFaceEmbeddings
+        return HuggingFaceEmbeddings(
+            model_name="sentence-transformers/all-MiniLM-L6-v2",
+            model_kwargs={"device": "cpu"}
+        )
+    except ImportError:
+        raise ValueError(
+            "Local HuggingFace embeddings are not installed. "
+            "Please make sure GEMINI_API_KEY is configured in your .env file to use Google Embeddings."
+        )
