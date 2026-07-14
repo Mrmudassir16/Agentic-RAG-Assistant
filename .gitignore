@@ -1,0 +1,22 @@
+# Environment variables and secrets
+.env
+.env*.local
+
+# Python caches and virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+
+# Project local uploads and database indices
+uploads/
+vector_store/
+data/
+
+# IDE/Editor configs and OS temp files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

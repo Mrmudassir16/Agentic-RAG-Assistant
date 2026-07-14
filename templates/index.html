@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Knowledge Hub - Enterprise RAG & Agent</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Left: Session Manager & Configuration -->
+        <aside class="sidebar sidebar-left">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="32" height="32" rx="8" fill="url(#logoGrad)" />
+                        <path d="M9 16C9 12.134 12.134 9 16 9C19.866 9 23 12.134 23 16C23 19.866 19.866 23 16 23" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M12 16H20" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+                        <circle cx="16" cy="16" r="3" fill="white" />
+                        <defs>
+                            <linearGradient id="logoGrad" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+                                <stop stop-color="#8B5CF6" />
+                                <stop offset="1" stop-color="#3B82F6" />
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <span>Knowledge Hub</span>
+                </div>
+            </div>
+
+            <!-- Configuration Section -->
+            <div class="config-section">
+                <h3>LLM Configuration</h3>
+                <div class="config-group">
+                    <label for="providerSelect">Provider</label>
+                    <select id="providerSelect">
+                        <option value="gemini">Google Gemini (Online)</option>
+                        <option value="groq">Groq API (Online Free)</option>
+                        <option value="openrouter">OpenRouter (Online Free)</option>
+                        <option value="ollama">Ollama (Offline Local)</option>
+                    </select>
+                </div>
+                <div class="config-group">
+                    <label for="modelSelect">Model</label>
+                    <select id="modelSelect">
+                        <!-- Dynamically populated -->
+                    </select>
+                </div>
+            </div>
+
+            <!-- Chat Threads Sessions -->
+            <div class="session-section">
+                <div class="section-header">
+                    <h3>Conversations</h3>
+                    <button id="newSessionBtn" class="btn-icon" title="New Chat">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="12" y1="5" x2="12" y2="19" />
+                            <line x1="5" y1="12" x2="19" y2="12" />
+                        </svg>
+                    </button>
+                </div>
+                <div id="sessionList" class="session-list">
+                    <!-- Dynamically populated -->
+                </div>
+            </div>
+            
+            <div class="sidebar-footer">
+                <p>Hybrid RAG & ReAct Agent Workspace</p>
+            </div>
+        </aside>
+
+        <!-- Main Viewport: Chat Thread -->
+        <main class="chat-viewport">
+            <header class="chat-header">
+                <div class="header-info">
+                    <h1 id="activeModelLabel">AI Assistant</h1>
+                    <p>Powered by LangChain, Hybrid FAISS+BM25, and Multi-LLMs</p>
+                </div>
+                <div class="mode-controller-container">
+                    <!-- Mode Switches -->
+                    <div class="mode-toggle-container">
+                        <label class="toggle-option">
+                            <input type="radio" name="agentMode" value="agent" checked>
+                            <span class="toggle-card">
+                                <span class="toggle-title">ReAct Agent</span>
+                                <span class="toggle-desc">Web, Docs & Calculator</span>
+                            </span>
+                        </label>
+                        <label class="toggle-option">
+                            <input type="radio" name="agentMode" value="rag">
+                            <span class="toggle-card">
+                                <span class="toggle-title">Doc RAG</span>
+                                <span class="toggle-desc">Strict document answers</span>
+                            </span>
+                        </label>
+                    </div>
+                    <button id="clearBtn" class="btn btn-danger-header" title="Reset Index and Sessions">
+                        Reset DB
+                    </button>
+                </div>
+            </header>
+
+            <!-- Chat Message Feed -->
+            <div id="chatFeed" class="chat-feed">
+                <!-- Welcome Message -->
+                <div class="message system-message">
+                    <div class="msg-bubble">
+                        <h3>Welcome to your Enterprise Knowledge Hub!</h3>
+                        <p>This workspace integrates Retrieval-Augmented Generation (RAG) with local/online ReAct agent reasoning.</p>
+                        <ol>
+                            <li>**Select your Model**: Use the left panel to toggle between online engines (Gemini, Groq, OpenRouter) or local offline engines (Ollama).</li>
+                            <li>**Upload Files**: Drag-and-drop files in the right-side Document Manager to index them into our hybrid dense/sparse vector index.</li>
+                            <li>**Interactive Control**: You can delete individual documents anytime. Queries automatically adapt in real-time.</li>
+                            <li>**Agent Thoughts**: Try the **ReAct Agent** mode to inspect the step-by-step thinking trace logs of the model.</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loader / Thinking State indicator -->
+            <div id="thinkingIndicator" class="thinking-indicator hidden">
+                <div class="spinner">
+                    <div class="bounce1"></div>
+                    <div class="bounce2"></div>
+                    <div class="bounce3"></div>
+                </div>
+                <span id="thinkingText">Assistant is thinking...</span>
+            </div>
+
+            <!-- Input Bar -->
+            <footer class="chat-input-bar">
+                <form id="chatForm">
+                    <input type="text" id="userInput" placeholder="Ask anything about your documents or query the web..." autocomplete="off" required>
+                    <button type="submit" id="sendBtn" class="send-btn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="22" y1="2" x2="11" y2="13" />
+                            <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                        </svg>
+                    </button>
+                </form>
+            </footer>
+        </main>
+
+        <!-- Sidebar Right: Document Manager Console -->
+        <aside class="sidebar sidebar-right">
+            <div class="sidebar-section-header">
+                <h3>Document Manager</h3>
+                <span id="statusIndicator" class="status-indicator offline"></span>
+            </div>
+            
+            <div class="upload-section">
+                <div id="dropzone" class="dropzone">
+                    <input type="file" id="fileInput" multiple accept=".pdf,.docx,.txt,.md" style="display: none;">
+                    <div class="dropzone-content">
+                        <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="17 8 12 3 7 8" />
+                            <line x1="12" y1="3" x2="12" y2="15" />
+                        </svg>
+                        <p class="upload-text">Drag files here or <span>browse</span></p>
+                        <p class="upload-formats">PDF, DOCX, TXT, MD</p>
+                    </div>
+                </div>
+                <div id="fileUploadList" class="file-upload-list"></div>
+                <button id="uploadBtn" class="btn btn-primary" disabled>
+                    Upload & Index
+                </button>
+            </div>
+
+            <!-- Documents Inventory List -->
+            <div class="inventory-section">
+                <div class="inventory-header">
+                    <h4>Indexed Files</h4>
+                    <span id="inventoryCount" class="badge">0</span>
+                </div>
+                <div id="documentInventory" class="document-inventory">
+                    <!-- Populated dynamically -->
+                    <div class="inventory-empty">No documents indexed yet.</div>
+                </div>
+            </div>
+
+            <!-- Vector Store Status -->
+            <div class="status-card">
+                <div class="detail-row">
+                    <span class="label">Hybrid Vector DB:</span>
+                    <span id="storeState" class="val">Empty</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Citation/Document Inspector Drawer -->
+        <aside id="inspector" class="inspector hidden">
+            <div class="inspector-header">
+                <h3>Citation Detail</h3>
+                <button id="closeInspectorBtn" class="close-btn">&times;</button>
+            </div>
+            <div id="inspectorContent" class="inspector-content">
+                <!-- Filled dynamically by JavaScript -->
+            </div>
+        </aside>
+    </div>
+
+    <!-- Application Script -->
+    <script src="/static/app.js"></script>
+</body>
+</html>
