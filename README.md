@@ -1,6 +1,6 @@
-# AI Knowledge Assistant (RAG + Agent)
+# AI Knowledge Hub (Agentic RAG Assistant)
 
-A production-ready Retrieval-Augmented Generation (RAG) and Agentic search platform. This system allows you to upload documents (PDF, DOCX, TXT, MD), index them using FAISS and Sentence Transformers, and query them with a multi-turn chat assistant. 
+A production-ready, hybrid Retrieval-Augmented Generation (RAG) and Agentic search platform. This system allows you to upload documents (PDF, DOCX, TXT, MD), index them using a hybrid dense-sparse search index (FAISS + BM25 with Reciprocal Rank Fusion), and query them using state-of-the-art LLM providers (Gemini, Groq, OpenRouter, or local offline Ollama) via a multi-turn conversational UI.
 
 The application features a dual execution mode:
 1. **Doc RAG**: Strict retrieval-augmented answers compiled entirely from uploaded documents.
@@ -47,12 +47,14 @@ flowchart TD
 
 ## Features
 
-- **Document Loading**: Robust loaders handling Word files (`.docx`), PDF pages (`.pdf`), text files (`.txt`), and Markdown (`.md`).
-- **Local Dense Vectors**: Text is converted to dense vectors using `sentence-transformers/all-MiniLM-L6-v2` locally (no external cost or API key needed for embedding creation).
-- **Double Persistence**: FAISS index is saved in binary format, and metadata records mapping chunks to files and page indices are kept in a separate clean JSON database on disk.
-- **ReAct Agent Execution**: Integrates tools dynamically to solve complex, multi-step queries (document searches, internet fetches, calculator evaluations).
-- **Session Memory**: In-memory session trackers support natural multi-turn conversations contextually.
-- **Interactive UI**: Dark glassmorphic workspace featuring drag-and-drop triggers, thinking state loops, dynamic citation markers, and a document text inspector tray.
+- **Multi-LLM Provider Engine**: Fully integrated with Google Gemini, Groq, OpenRouter, and local offline Ollama models.
+- **Hybrid Search Retrieval**: Combines FAISS (dense semantic vectors) and rank-BM25 (sparse keyword matching) using Reciprocal Rank Fusion (RRF) for highly accurate search context.
+- **Flexible Embeddings**: Supports Google GenAI Embeddings, local Ollama Embeddings, or local offline CPU HuggingFace Embeddings (`all-MiniLM-L6-v2`) as a cost-free fallback.
+- **Document Parsing**: Robust loaders handling Word files (`.docx`), PDF pages (`.pdf`), text files (`.txt`), and Markdown (`.md`).
+- **Double Persistence**: FAISS vector database index and document-level metadata records are persisted on disk.
+- **ReAct Agent Execution**: Integrates tools dynamically to solve complex, multi-step queries (document searches, internet searches, and safe calculator evaluations).
+- **Session Memory**: In-memory session trackers support natural multi-turn conversations.
+- **Interactive Premium UI**: Dark glassmorphic workspace featuring drag-and-drop file uploads, LLM configuration panels, real-time agent thinking trace steps, dynamic citation references, and a document text inspector tray.
 
 ---
 
@@ -127,7 +129,7 @@ flowchart TD
 
 ### Prerequisites
 - Python 3.10 or 3.11 installed.
-- A Gemini API Key from [Google AI Studio](https://aistudio.google.com/).
+- A Gemini API Key from [Google AI Studio](https://aistudio.google.com/) (or keys for Groq/OpenRouter, or local Ollama setup).
 
 ### Installation Steps
 
@@ -150,11 +152,14 @@ flowchart TD
    pip install -r requirements.txt
    ```
 
-4. **Configure your API Key**:
-   Open the `.env` file in the root directory and write your Gemini key:
+4. **Configure your Environment Variables**:
+   Open the `.env` file in the root directory and configure the API keys for the providers you plan to use:
    ```env
-   GEMINI_API_KEY=your_actual_gemini_api_key_here
+   GEMINI_API_KEY=your_gemini_api_key
+   GROQ_API_KEY=your_groq_api_key
+   OPENROUTER_API_KEY=your_openrouter_api_key
    ```
+   *Note: If you run Ollama locally or fall back to local HuggingFace embeddings, you do not need online API keys.*
 
 5. **Start the local server**:
    ```bash
